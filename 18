@@ -1,0 +1,132 @@
+import React from 'react';
+import { 
+  LayoutDashboard, 
+  Shield, 
+  Globe, 
+  Zap, 
+  AlertTriangle, 
+  FileText, 
+  HelpCircle,
+  Users,
+  DollarSign,
+  BarChart3,
+  Settings,
+  Book,
+  MessageSquare,
+  Plug,
+  LogOut,
+  ChevronDown
+} from 'lucide-react';
+import { useAuthStore } from '../../store/authStore';
+
+interface SidebarProps {
+  activeView: string;
+  onViewChange: (view: string) => void;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) => {
+  const { user, logout } = useAuthStore();
+  const isAdmin = user?.role === 'admin';
+
+  const adminMenuItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: null },
+    { id: 'protecoes', label: 'Proteções', icon: Shield, badge: null },
+    { id: 'dominios', label: 'Domínios', icon: Globe, badge: null },
+    { id: 'quebra-cloaker', label: 'Quebra-Cloaker', icon: Zap, badge: null },
+    { id: 'alertas', label: 'Alertas', icon: AlertTriangle, badge: 1 },
+    { id: 'logs', label: 'Logs', icon: FileText, badge: null },
+    { id: 'integracoes', label: 'Integrações', icon: Plug, badge: null },
+    { id: 'usuarios', label: 'Usuários', icon: Users, badge: null },
+    { id: 'financeiro', label: 'Financeiro', icon: DollarSign, badge: null },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3, badge: null },
+    { id: 'configuracoes', label: 'Configurações', icon: Settings, badge: null },
+    { id: 'documentacao', label: 'Documentação', icon: Book, badge: null },
+    { id: 'suporte', label: 'Suporte', icon: MessageSquare, badge: null },
+    { id: 'ajuda', label: 'Ajuda', icon: HelpCircle, badge: null },
+  ];
+
+  const clientMenuItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: null },
+    { id: 'dominios', label: 'Meus Domínios', icon: Globe, badge: null },
+    { id: 'protecoes', label: 'Proteções', icon: Shield, badge: null },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3, badge: null },
+    { id: 'conta', label: 'Minha Conta', icon: Settings, badge: null },
+    { id: 'suporte', label: 'Suporte', icon: MessageSquare, badge: null },
+  ];
+
+  const menuItems = isAdmin ? adminMenuItems : clientMenuItems;
+
+  return (
+    <div className="w-64 bg-slate-900/50 backdrop-blur-sm border-r border-slate-800 flex flex-col h-full">
+      {/* Logo */}
+      <div className="p-6 border-b border-slate-800">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
+            <span className="text-white font-bold text-sm">C</span>
+          </div>
+          <span className="text-xl font-bold text-white">CloakGhost</span>
+        </div>
+      </div>
+
+      {/* Menu Items */}
+      <nav className="flex-1 px-4 py-6 space-y-2">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeView === item.id;
+          
+          return (
+            <div
+              key={item.id}
+              onClick={() => onViewChange(item.id)}
+              className={`sidebar-item ${isActive ? 'active' : ''}`}
+            >
+              <Icon size={20} />
+              <span className="font-medium">{item.label}</span>
+              {item.badge && (
+                <span className="ml-auto bg-danger-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                  {item.badge}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+
+      {/* System Status */}
+      <div className="p-4 border-t border-slate-800">
+        <div className="flex items-center gap-2 text-sm">
+          <div className="w-2 h-2 bg-primary-500 rounded-full animate-pulse"></div>
+          <span className="text-primary-400 font-medium">Sistema Online</span>
+        </div>
+      </div>
+
+      {/* User Profile & Logout */}
+      <div className="p-4 border-t border-slate-800">
+        <div className="flex items-center gap-3 mb-3">
+          {user?.avatar && (
+            <img 
+              src={user.avatar} 
+              alt={user.name}
+              className="w-8 h-8 rounded-full"
+            />
+          )}
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-white truncate">{user?.name}</p>
+            <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+          </div>
+          <ChevronDown size={16} className="text-slate-400" />
+        </div>
+        
+        <button
+          onClick={logout}
+          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-400 hover:text-red-400 hover:bg-slate-800/50 rounded-lg transition-colors"
+        >
+          <LogOut size={16} />
+          <span>Terminar Sessão</span>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default Sidebar;

@@ -1,0 +1,36 @@
+import { create } from 'zustand';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: 'admin' | 'client';
+  avatar?: string;
+  plan?: string;
+  company?: string;
+}
+
+interface AuthState {
+  user: User | null;
+  isAuthenticated: boolean;
+  login: (user: User) => void;
+  logout: () => void;
+  updateUser: (updates: Partial<User>) => void;
+}
+
+export const useAuthStore = create<AuthState>((set) => ({
+  user: {
+    id: '1',
+    name: 'João Silva',
+    email: 'joao@cloakghost.com',
+    role: 'admin',
+    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=32&h=32&fit=crop&crop=face',
+    company: 'CloakGhost Ltd.'
+  },
+  isAuthenticated: true,
+  login: (user) => set({ user, isAuthenticated: true }),
+  logout: () => set({ user: null, isAuthenticated: false }),
+  updateUser: (updates) => set((state) => ({
+    user: state.user ? { ...state.user, ...updates } : null
+  })),
+}));
